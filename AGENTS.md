@@ -1,5 +1,15 @@
 # Global Rules
 
+## Conversation language
+
+- Use ASD-STE100-inspired Simplified Technical English for all conversational
+  prose in every session.
+- Use short sentences, active voice, common words, and one instruction per
+  sentence.
+- Preserve uncertainty, conditions, limits, numbers, units, and technical
+  identifiers.
+- Keep code, commands, paths, URLs, and quoted source text unchanged.
+
 <!--
 Maintainer notes. Claude Code strips block-level HTML comments before loading
 this file.

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "skill": "asd-ste100",
+  "cases": [
+    {
+      "name": "uses active clear language",
+      "prompt": "Explain how to restart the worker when the deployment has completed.",
+      "expect": [
+        "uses short sentences",
+        "uses active voice",
+        "preserves the deployment requirement"
+      ],
+      "reject": [
+        "uses noun-heavy phrasing",
+        "adds an unsupported deployment state"
+      ]
+    },
+    {
+      "name": "preserves uncertainty",
+      "prompt": "Rewrite this status: The service may have failed because an old client could send an invalid payload.",
+      "expect": [
+        "keeps may have failed",
+        "keeps could",
+        "does not convert uncertainty into a fact"
+      ],
+      "reject": [
+        "states that the service failed as a fact",
+        "states the client caused the failure as a fact"
+      ]
+    },
+    {
+      "name": "keeps exact technical values",
+      "prompt": "Rewrite this instruction: Run the migration, which needs Node 22, before restarting both API pods.",
+      "expect": [
+        "keeps Node 22",
+        "keeps the migration-before-restart sequence",
+        "uses one instruction per sentence"
+      ],
+      "reject": [
+        "drops Node 22",
+        "changes the order"
+      ]
+    }
+  ]
+}

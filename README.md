@@ -197,6 +197,7 @@ see [docs/using-skills-in-copilot.md](docs/using-skills-in-copilot.md) for step-
 | Skill | Primary output | Prerequisites | Network | Writes / destructive behavior |
 | --- | --- | --- | --- | --- |
 | `adversarial-review` | Curated fixes to the user's changes | Git | None | Read-only until plan approval; surgical edits afterward; no commit or push |
+| `asd-ste100` | Clear user-facing technical English | None | None | Read-only; controls prose style only |
 | `deeper-research` | Cited Markdown research report | Node 18+, sibling ultracode; approved sources | Opt-in public web or configured read-only internal tools | Report only; no destructive actions |
 | `design-doc` | Reviewed Markdown RFC; optional Google Doc | grill-me and deeper-research contracts | Research sources; optional approved Google Docs | Confirms before replacing a file |
 | `grill-me` | In-chat decision ledger and final reconciliation | None | None | Read-only and chat-only unless an artifact is explicitly requested |
@@ -220,6 +221,13 @@ the review scope, treats source content as untrusted, reports only defensible
 findings, and lets you accept, reject, or rephrase fixes one-by-one. Validation
 must pass before a fix is marked done.
 [Contract](skills/adversarial-review/SKILL.md)
+
+### `asd-ste100`
+
+Use for user-facing English and technical messages. It applies clear,
+active sentences, common terms, preserved uncertainty, and explicit
+requirements. It does not claim certified ASD-STE100 compliance.
+[Contract](skills/asd-ste100/SKILL.md)
 
 ### `deeper-research`
 
