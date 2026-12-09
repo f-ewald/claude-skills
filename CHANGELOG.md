@@ -3,6 +3,10 @@
 This file is generated from the repository's first-parent commit history by
 [`scripts/update-changelog.mjs`](scripts/update-changelog.mjs). Do not edit it manually.
 
+## 2026-12-08
+
+- Add asd-ste100 ([`e173e05`](../../commit/e173e057d0ebe741795be62f58d0bff5893a3f6e))
+
 ## 2026-10-27
 
 - Add HTML programming standards ([`f9e4097`](../../commit/f9e40970b8c6ac6303c170e69ae906c484b62ba1))
