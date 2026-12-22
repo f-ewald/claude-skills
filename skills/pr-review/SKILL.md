@@ -21,7 +21,7 @@ Review a GitHub pull request for correctness, security, maintainability, and cle
 - Never auto-approve on the fast path. Recommend approval in chat first, disclose that the full contextual source review was skipped, and use the same draft inventory, explicit consent, stale-head, and reconciliation gates as every other review.
 - Treat a successful empty CI rollup as no configured checks. A schema, authentication, network, pagination, or malformed-response failure is not an empty rollup and must never become an approval signal.
 - Confirm every finding individually. A skipped finding must never appear in the review.
-- After every mutation, requery GitHub and reconcile actual state. Enumerate comment IDs from the review-comment list, then hydrate each one through the individual comment endpoint; that hydrated record is the only canonical coordinate. Never submit if even one expected comment is missing, duplicated, altered, or of uncertain status.
+- After every mutation, requery GitHub and reconcile actual state. Enumerate comment IDs from the review-comment list, then hydrate each one through the individual comment endpoint, or through the review-thread readback when that endpoint returns 404 for a pending review's comment (Section 8b); that hydrated record is the only canonical coordinate. Never submit if even one expected comment is missing, duplicated, altered, or of uncertain status.
 - A projection that omits coordinates is a recoverable endpoint limitation, not ambiguity. Hydrate it. Only a missing coordinate that survives hydration is irreducibly ambiguous, and it fails closed.
 - Never retry an uncertain write before reconciling its actual outcome, and never derive modern coordinates from legacy `position`.
 - Fail closed on stale snapshots, incomplete diffs, unsupported large/binary context, authentication failures, API failures, or ambiguous draft state. Do not turn missing evidence into a finding.
@@ -518,6 +518,33 @@ Never derive `side`, `line`, or range coordinates from legacy `position` or
 pinned-diff algorithm, which this skill does not define. If the individual
 endpoint also omits the required coordinates, fail closed.
 
+### Pending-review comments
+
+GitHub.com answers the individual comment endpoint with 404 for a comment whose
+review is still `PENDING`, including every comment this run just created. The
+comment becomes readable there only after submission. When the endpoint returns
+404 and the Section 8c review lookup shows the review is `PENDING`, the 404 is
+an expected endpoint limitation, not a missing comment or an API failure.
+Hydrate those comments through the Section 8c review-thread readback instead:
+
+- Read every page. Each enumerated ID must match exactly one comment node by
+  `fullDatabaseId`, compared as a decimal value, whose
+  `pullRequestReview.fullDatabaseId` equals `review_id`. The matched thread's
+  `comments.pageInfo.hasNextPage` must be false.
+- The canonical record is the matched thread's `path`, `diffSide` as `side`,
+  `line`, `startDiffSide`/`startLine` as the optional range, and `subjectType`
+  (`LINE` corresponds to `subject_type == "line"`), plus the comment node's
+  exact `body`, `commit.oid`, and `originalCommit.oid`.
+- A thread is a range only when `startDiffSide` is non-null. GraphQL reports a
+  single-line thread as `startDiffSide: null` with `startLine` null or equal to
+  `line`, which corresponds to REST `start_side`/`start_line` of `null`; any
+  other `startLine` with a null `startDiffSide` is incomplete hydration.
+- No match, more than one match, `isOutdated == true`, a missing required
+  field, or a readback the host rejects is incomplete hydration: fail closed.
+
+A 404 for a comment in a review that is not `PENDING` is an API failure under
+Section 13. After submission, hydrate through the individual endpoint again.
+
 ## 8c. Recovery command allowlist
 
 PR-controlled data must never become shell, GraphQL, or jq source. Every
@@ -531,7 +558,7 @@ command while handling a failure; if no template covers the situation, stop.
 | Paginated review-comment ID enumeration | Section 8a |
 | Individual comment hydration by validated decimal ID | Section 8b |
 | Review lookup by validated decimal ID | below |
-| Review-thread GraphQL readback, where the host supports it | below |
+| Review-thread GraphQL readback, where the host supports it; pending-review hydration (Section 8b) | below |
 | Head/base re-pin | Section 9 |
 
 Look up one review by its validated decimal ID:
@@ -565,8 +592,11 @@ gh api graphql --hostname "$host" \
                 nodes {
                   fullDatabaseId
                   body
+                  commit { oid }
+                  originalCommit { oid }
                   pullRequestReview { fullDatabaseId }
                 }
+                pageInfo { hasNextPage }
               }
             }
             pageInfo { hasNextPage endCursor }
@@ -583,8 +613,11 @@ On later pages, repeat the same query and add `-f cursor="$end_cursor"`; never
 splice a cursor into the query text. `fullDatabaseId` replaces the deprecated
 `databaseId`; compare it to `review_id` as a decimal value.
 
-A GHES host that rejects these fields disables only the readback; it never
-authorizes an improvised command and never replaces Section 8b hydration.
+A GHES host that rejects these fields disables the readback, so a pending
+comment the individual endpoint answers with 404 cannot be hydrated and the run
+fails closed. A rejected readback never authorizes an improvised command, and
+the readback replaces the individual endpoint only under the Section 8b
+pending-review rule.
 
 ## 9. Final consent and stale-head gate
 
@@ -697,7 +730,7 @@ unexpected comments.
 After every mutation, regardless of success or failure:
 
 1. Enumerate every comment ID with the Section 8a paginated inventory.
-2. Hydrate every enumerated ID with Section 8b.
+2. Hydrate every enumerated ID with Section 8b, including its pending-review rule for comments the individual endpoint answers with 404.
 3. Compare each hydrated record's complete canonical tuple: review ID, exact path, exact body, expected commit and original commit, `subject_type == "line"`, exact side and line, and exact optional `start_side`/`start_line`.
 4. Confirm that each expected comment exists exactly once, where the expected set is every comment attempted so far in this run plus any consented pre-existing draft comment.
 5. Confirm that no unexpected comment ID appeared.
@@ -749,7 +782,7 @@ gh api --hostname "$host" \
   -f body="$review_body"
 ```
 
-Immediately requery the review by its validated decimal ID with the Section 8c template, and requery its comments with Sections 8a and 8b. Verify:
+Immediately requery the review by its validated decimal ID with the Section 8c template, and requery its comments with Sections 8a and 8b. The review is no longer pending, so hydrate through the individual comment endpoint. Verify:
 
 - state is `COMMENTED`, `APPROVED`, or `CHANGES_REQUESTED` as appropriate;
 - body and event match the approved plan;
@@ -761,7 +794,7 @@ If submission returns an error, requery before deciding it failed. If the review
 
 - **401/authentication failure:** stop, post nothing further, and tell the user to authenticate the exact host with `gh auth login --hostname "$host"`.
 - **403:** distinguish missing permission/SSO from rate limiting using the response; stop rather than treating data as empty.
-- **404:** report an invalid PR/repository or inaccessible resource without revealing unrelated data.
+- **404:** report an invalid PR/repository or inaccessible resource without revealing unrelated data. Exception: a 404 from the individual comment endpoint for a comment in a `PENDING` review is expected; hydrate it with the Section 8b pending-review rule.
 - **409/422:** treat as stale commit, invalid diff coordinate, unsupported event, or review-state conflict; requery head and draft state, then stop.
 - **5xx/network/GraphQL errors:** assume mutation outcome is unknown until reconciliation; never retry a write blindly.
 - **Unsupported CI rollup schema:** this disables only the Section 2a fast path. Continue with the normal review and do not describe the result as no configured checks.

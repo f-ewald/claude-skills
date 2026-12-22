@@ -176,6 +176,7 @@ test('pr-review evals cover the approved edge scenarios', () => {
     'version-only CI lookup failure',
     'list projection omits coordinates',
     'hydration also omits coordinates',
+    'pending review comment lookup returns 404',
     'mutation error with existing exact comment',
     'unsupported paginated command shape',
     'council majority flags an issue',
@@ -290,5 +291,76 @@ test('hydration recovers coordinates the list projection omits', () => {
     assert.equal(hydrated.side, expected[record.id].side);
     assert.equal(hydrated.line, expected[record.id].line);
     assert.equal(hydrated.start_line, expected[record.id].start_line);
+  }
+});
+
+/**
+ * Converts a review-thread readback match into the REST hydration tuple using
+ * the Section 8b pending-review rule.
+ *
+ * @param {object} thread - Review-thread node.
+ * @param {object} comment - Matched comment node.
+ * @returns {object|null} The REST-shaped tuple, or null when hydration is incomplete.
+ */
+function readbackTuple(thread, comment) {
+  const isRange = thread.startDiffSide !== null;
+  if (!isRange && thread.startLine !== null && thread.startLine !== thread.line) {
+    return null;
+  }
+  return {
+    path: thread.path,
+    side: thread.diffSide,
+    line: thread.line,
+    start_side: isRange ? thread.startDiffSide : null,
+    start_line: isRange ? thread.startLine : null,
+    subject_type: thread.subjectType.toLowerCase(),
+    body: comment.body,
+    commit_id: comment.commit.oid,
+    original_commit_id: comment.originalCommit.oid,
+  };
+}
+
+test('pending-review hydration recovers the canonical tuple through the readback', () => {
+  assert.match(skillText, /### Pending-review comments/);
+  assert.match(skillText, /404 for a comment whose\s+review is still `PENDING`/);
+  assert.match(skillText, /Exception: a 404 from the individual comment endpoint/);
+  const [listCommand] = documentedCommands.filter((command) =>
+    command.includes('reviews/$review_id/comments'),
+  );
+  const [readbackCommand] = documentedCommands.filter((command) =>
+    command.includes('reviewThreads'),
+  );
+  for (const field of ['commit { oid }', 'originalCommit { oid }', 'pageInfo { hasNextPage }']) {
+    assert.ok(readbackCommand.includes(field), `readback must request ${field}`);
+  }
+
+  const inventory = runWithFakeGh(listCommand).stdout.trim().split('\n').map((line) => JSON.parse(line));
+  const readback = JSON.parse(runWithFakeGh(readbackCommand).stdout);
+  const threads = readback.data.repository.pullRequest.reviewThreads.nodes;
+  const fixtures = JSON.parse(
+    readFileSync(join(repositoryRoot, 'tests', 'fixtures', 'pr-review-api.json'), 'utf8'),
+  );
+  for (const { id } of inventory) {
+    const matches = threads.flatMap((thread) =>
+      thread.comments.nodes
+        .filter((comment) => BigInt(comment.fullDatabaseId) === BigInt(id)
+          && BigInt(comment.pullRequestReview.fullDatabaseId) === 999n)
+        .map((comment) => ({ thread, comment })),
+    );
+    assert.equal(matches.length, 1, `comment ${id} must match exactly once`);
+    const [{ thread, comment }] = matches;
+    assert.equal(thread.comments.pageInfo.hasNextPage, false);
+    const rest = fixtures.comments[id];
+    assert.deepEqual(readbackTuple(thread, comment), {
+      path: rest.path,
+      side: rest.side,
+      line: rest.line,
+      start_side: rest.start_side,
+      start_line: rest.start_line,
+      subject_type: rest.subject_type,
+      body: rest.body,
+      commit_id: rest.commit_id,
+      original_commit_id: rest.original_commit_id,
+    });
   }
 });

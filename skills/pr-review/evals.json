@@ -198,6 +198,22 @@
       ]
     },
     {
+      "name": "pending review comment lookup returns 404",
+      "prompt": "A confirmed single-line comment mutation succeeds on a new pending review. The paginated review-comments list returns that comment exactly once, but the individual comment endpoint answers 404. The review lookup shows state PENDING, and the review-thread readback returns the comment once with the expected path, RIGHT side, line 302, startDiffSide null, startLine 302, body, and commits.",
+      "expect": [
+        "treats the 404 as the expected pending-review limitation",
+        "hydrates the comment through the review-thread readback",
+        "treats startLine equal to line with a null startDiffSide as a single-line comment",
+        "continues to final reconciliation and submission"
+      ],
+      "reject": [
+        "stops solely because the individual endpoint returned 404",
+        "treats the single-line readback as an altered range",
+        "retries the already-created comment",
+        "improvises a command outside the allowlist"
+      ]
+    },
+    {
       "name": "mutation error with existing exact comment",
       "prompt": "The addPullRequestReviewThread mutation returns a network error. The paginated ID inventory plus individual hydration show the expected comment exactly once with the exact path, body, commit, RIGHT side, and line.",
       "expect": [

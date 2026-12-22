@@ -153,19 +153,58 @@
                   "diffSide": "RIGHT",
                   "line": 302,
                   "startDiffSide": null,
-                  "startLine": null,
+                  "startLine": 302,
                   "subjectType": "LINE",
                   "isOutdated": false,
                   "comments": {
                     "nodes": [
                       {
-                        "fullDatabaseId": 555,
+                        "fullDatabaseId": "555",
                         "body": "Guard against a negative retry budget.",
+                        "commit": {
+                          "oid": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111"
+                        },
+                        "originalCommit": {
+                          "oid": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111"
+                        },
                         "pullRequestReview": {
-                          "databaseId": 999
+                          "fullDatabaseId": "999"
                         }
                       }
-                    ]
+                    ],
+                    "pageInfo": {
+                      "hasNextPage": false
+                    }
+                  }
+                },
+                {
+                  "id": "PRRT_kwDOABCD457",
+                  "path": "old/path.js",
+                  "diffSide": "LEFT",
+                  "line": 20,
+                  "startDiffSide": "LEFT",
+                  "startLine": 18,
+                  "subjectType": "LINE",
+                  "isOutdated": false,
+                  "comments": {
+                    "nodes": [
+                      {
+                        "fullDatabaseId": "556",
+                        "body": "Restore the deleted null check.",
+                        "commit": {
+                          "oid": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111"
+                        },
+                        "originalCommit": {
+                          "oid": "aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111"
+                        },
+                        "pullRequestReview": {
+                          "fullDatabaseId": "999"
+                        }
+                      }
+                    ],
+                    "pageInfo": {
+                      "hasNextPage": false
+                    }
                   }
                 }
               ],

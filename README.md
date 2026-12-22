@@ -205,6 +205,7 @@ see [docs/using-skills-in-copilot.md](docs/using-skills-in-copilot.md) for step-
 | `pr-review` | One confirmed GitHub pull-request review | Authenticated gh; GitHub Copilot CLI and Node 18+ for the LLM council | GitHub or GHES API; Copilot models for the council | Posts only confirmed comments; submission is explicit; temporary private snapshot deleted after the council |
 | `session-lessons` | Confirmed durable instruction rules | Node 18+ and local harness transcripts | None | Previews and confirms each local instruction-file edit |
 | `ultracode` | Structured multi-agent workflow result | Node 18+ and a supported agent CLI | None in local-read; opt-in in research-read | Read-only by default; write/exec requires an explicit profile |
+| `web-accessibility` | Accessibility audit report and approved markup fixes | Node 18+ for bundled offline static scanner | None | Read-only audit and report first; edits target app only after remediation approval; no commit or push |
 | `worklog` | Local worklog entries and summaries | Node 18+ and wl 0.4.x | Only an explicitly confirmed wl github operation | Uses a JSON-to-argv adapter; confirms initialization, imports, bulk writes, and overwrites |
 <!-- skill-catalog:end -->
 
@@ -301,6 +302,16 @@ feature. Workflows use structured success/failure envelopes and local-read
 permissions by default.
 [Contract](skills/ultracode/SKILL.md) ·
 [CLI guide](skills/ultracode/README.txt)
+
+### `web-accessibility`
+
+Use to audit an existing web application for HTML and WAI-ARIA accessibility
+tags, landmarks, forms, media, focus, and live-region semantics using MDN
+guidance, produce a structured audit report, and then fill the remaining
+accessibility items after approval. The bundled zero-dependency
+`scripts/scan-a11y.mjs` inventories tags and static defects offline, while
+keeping contextual copy decisions and real assistive-technology checks explicit.
+[Contract](skills/web-accessibility/SKILL.md)
 
 ### `worklog`
 
