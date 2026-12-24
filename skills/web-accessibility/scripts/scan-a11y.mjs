@@ -153,14 +153,18 @@ function maskPreservingLines(text) {
 }
 
 /**
- * Strips HTML comments and (for non-JSX files) script/style tag bodies.
+ * Strips HTML comments, Astro frontmatter, and (for non-JSX files) script/style tag bodies.
  *
  * @param {string} source - Raw file source.
  * @param {string} extension - Lowercased file extension.
  * @returns {string} Sanitized source preserving line numbers.
  */
 function sanitizeMarkup(source, extension) {
-  let cleaned = source.replace(/<!--[\s\S]*?-->/g, maskPreservingLines);
+  let cleaned = source;
+  if (extension === '.astro') {
+    cleaned = cleaned.replace(/^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/, maskPreservingLines);
+  }
+  cleaned = cleaned.replace(/<!--[\s\S]*?-->/g, maskPreservingLines);
   if (extension !== '.jsx' && extension !== '.tsx') {
     cleaned = cleaned
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, maskPreservingLines)

@@ -51,18 +51,41 @@ function computeScore(events, weight = 1) {
 }
 ```
 
+## Websites & SEO
+
+Default to **Astro** (`astro` from [astro.build](https://astro.build)) for fast,
+frontend-driven, SEO-optimized websites (marketing pages, docs, blogs, landing
+pages, and content-focused web applications).
+
+- **Zero JS by default:** author layouts and non-interactive UI as `.astro`
+  components so pages ship clean, server- or build-rendered HTML with no
+  unnecessary client-side JavaScript.
+- **Selective hydration (Islands):** hydrate interactive components only where
+  needed — prefer `client:visible` or `client:idle`, and reserve `client:load`
+  for critical above-the-fold controls.
+- **SEO in rendered HTML:** emit unique `<title>`, `<meta name="description">`,
+  canonical URLs (`<link rel="canonical">`), Open Graph metadata, semantic
+  landmarks/headings, and JSON-LD structured data at build/request time rather
+  than injecting them via client-side scripts.
+- **Crawlability & performance:** generate `sitemap.xml` with
+  `@astrojs/sitemap`, maintain `robots.txt`, and optimize images with
+  `astro:assets` (`<Image>` / `<Picture>`) to protect Core Web Vitals.
+
 ## Components
 
-Build UI as **Lit** web components (`lit` from [lit.dev](https://lit.dev)).
+Use `.astro` components for static/server-rendered structure, and build
+interactive client-side UI (including Astro islands) as **Lit** web components
+(`lit` from [lit.dev](https://lit.dev)).
 
 - **Single responsibility:** each component does exactly one thing, and does it
   well. If a component both fetches data and renders a chart, split it into a
   data component and a presentational one.
 - Keep components small and composable; lift shared logic into plain modules
   rather than deep base-class hierarchies.
-- One component per file; the file name matches the custom-element tag it defines.
-- Render native HTML elements in templates (`<button>`, `<dialog>`, `<details>`, …) rather than
-  re-implementing them; see `html.md`.
+- One component per file; for Lit components, the file name matches the
+  custom-element tag it defines.
+- Render native HTML elements in templates (`<button>`, `<dialog>`, `<details>`,
+  …) rather than re-implementing them; see `html.md`.
 
 ```javascript
 import { LitElement, html, css } from 'lit';
@@ -85,13 +108,34 @@ export class UserAvatar extends LitElement {
 customElements.define('user-avatar', UserAvatar);
 ```
 
+## Accessibility
+
+Treat accessibility as a required quality gate on every web application and
+Astro site, not an optional post-launch pass.
+
+- Follow `html.md` for native-first HTML semantics and MDN's First Rule of ARIA
+  (prefer native elements like `<header>`, `<nav>`, `<main>`, `<aside>`,
+  `<footer>`, `<search>`, `<button>`, `<label>`, and `<dialog>` over custom ARIA).
+- Run the **`web-accessibility`** skill (`/web-accessibility`) to scan HTML,
+  `.astro`, template, and CSS files for all accessibility tags and WAI-ARIA
+  attributes, generate a structured accessibility report, and fill the remaining
+  accessibility items before shipping.
+- Keep static checks separate from runtime verification: test keyboard journeys,
+  focus visibility, contrast, and real assistive technology (VoiceOver, NVDA,
+  JAWS, TalkBack) on rendered pages.
+
 ## Servers & build
 
-- **Frontend dev server & build:** use **Vite** for the dev server, bundling,
-  and production builds.
-- **Backend HTTP server:** use **Express** for APIs and server-side routes.
-- Keep the two concerns separate: Vite owns the client build, Express owns the
-  backend; don't couple backend logic into the Vite config.
+- **Fast, SEO-optimized websites:** use **Astro** (powered by Vite) for static
+  site generation (SSG) and server-side rendering (SSR).
+- **Standalone client apps & libraries:** use **Vite** directly when building a
+  pure client-side SPA or component library that does not need Astro's page
+  routing and SEO pipeline.
+- **Backend HTTP server:** use **Express** for dedicated APIs and server-side
+  services.
+- Keep frontend and backend concerns separate: Astro/Vite owns the frontend
+  build, Express owns standalone backend APIs; don't couple backend business
+  logic into build config.
 
 ## Visualization
 
@@ -124,7 +168,7 @@ Avoid dependency hell: keep the dependency tree small and deliberate.
   functionality yourself and cover it with a test.
 - Reserve dependencies for substantial, well-maintained libraries where
   re-implementing would be error-prone or costly (e.g. the ones in the table
-  below: Vite, Express, Lit, D3, Vitest).
+  below: Astro, Vite, Express, Lit, D3, Vitest).
 - Keep re-implemented helpers in a shared, documented, tested `utils/` module
   rather than copy-pasting them across the codebase.
 
@@ -132,8 +176,10 @@ Avoid dependency hell: keep the dependency tree small and deliberate.
 
 | Concern | Use |
 | --- | --- |
-| Frontend dev server & build | Vite |
+| Fast, SEO-optimized websites | Astro (`astro`, `@astrojs/sitemap`) |
+| Standalone frontend dev server & build | Vite (also powers Astro under the hood) |
 | Backend HTTP server | Express |
-| UI components | Lit (lit.dev web components) |
+| UI components & islands | `.astro` (static); Lit web components (interactive) |
 | Data visualization | D3 |
 | Testing | Vitest |
+| Accessibility auditing & remediation | `web-accessibility` skill + `html.md` |

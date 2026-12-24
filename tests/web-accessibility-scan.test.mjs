@@ -145,6 +145,26 @@ test('respects JSX spread props, htmlFor labels, and tabindex=-1 on non-dialog e
   assert.deepEqual(findings, []);
 });
 
+test('masks Astro frontmatter scripts while scanning Astro template markup with accurate lines', () => {
+  const astro = [
+    '---',
+    'const sample = "<img src=ignored>";',
+    'const items: Array<string> = [];',
+    '---',
+    '<html lang="en">',
+    '  <head><title>Astro Page</title></head>',
+    '  <body>',
+    '    <main><img src="hero.png"></main>',
+    '  </body>',
+    '</html>',
+  ].join('\n');
+
+  const findings = scanMarkup(astro, 'index.astro', '.astro', emptyInventory());
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].ruleId, 'img-missing-alt');
+  assert.equal(findings[0].line, 8);
+});
+
 test('detects unconditional CSS focus outline removal but allows :focus-visible or replacements', () => {
   const css = `
     button:focus { outline: none; }

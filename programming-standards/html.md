@@ -1,7 +1,8 @@
 # HTML Standards
 
-Standards for HTML markup, in plain pages and in Lit templates alike. These build on
-the always-on rules in `AGENTS.md` and complement `javascript.md`.
+Standards for HTML markup, in plain pages, Astro components (`.astro`), and Lit
+templates alike. These build on the always-on rules in `AGENTS.md` and
+complement `javascript.md`.
 
 ## Native first
 
@@ -76,6 +77,10 @@ current status on MDN or [webstatus.dev](https://webstatus.dev) before adopting.
 
 ## Enforcement
 
+- Use the **`web-accessibility`** skill (`/web-accessibility`) to audit
+  HTML, `.astro`, template, and CSS files for all accessibility tags and
+  WAI-ARIA attributes, generate a structured report, and remediate remaining
+  items.
 - Lint markup with **html-validate** using the `html-validate:recommended` preset;
   it enables `prefer-native-element`, `prefer-button`, and `no-redundant-role`,
   which catch most of the anti-patterns above.
@@ -87,6 +92,7 @@ current status on MDN or [webstatus.dev](https://webstatus.dev) before adopting.
 
 | Concern | Use |
 | --- | --- |
+| Accessibility audit & remediation | `web-accessibility` skill (MDN-grounded) |
 | HTML linting | html-validate (`html-validate:recommended`) |
 | Lit template a11y linting | eslint-plugin-lit-a11y |
 | Browser support data | MDN, webstatus.dev (Baseline) |
