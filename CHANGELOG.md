@@ -3,6 +3,10 @@
 This file is generated from the repository's first-parent commit history by
 [`scripts/update-changelog.mjs`](scripts/update-changelog.mjs). Do not edit it manually.
 
+## 2026-12-23
+
+- Add Astro as web standard ([`1662eac`](../../commit/1662eac1ef47be1f610bf7073692b7d49c6055e4))
+
 ## 2026-12-22
 
 - Add web-accessibility skill ([`3fd819c`](../../commit/3fd819cf2f04ab2eb04d8820c24ae3ab019360d1))
